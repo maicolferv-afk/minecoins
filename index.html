@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MINECOIN GENERATOR V6 | ULTRA 3D</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;900&display=swap" rel="stylesheet">
+    <style>
+        body, html { margin: 0; padding: 0; overflow: hidden; background: #000; font-family: 'Orbitron', sans-serif; }
+        #canvas-3d { position: fixed; top: 0; left: 0; z-index: 1; }
+
+        .vignette {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle, transparent 40%, rgba(160, 32, 240, 0.3) 100%);
+            z-index: 5; pointer-events: none;
+        }
+
+        .ui-main {
+            position: relative; z-index: 100;
+            display: flex; align-items: center; justify-content: center;
+            height: 100vh; pointer-events: none;
+        }
+
+        .cyber-panel {
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(30px);
+            border: 2px solid #bc13fe;
+            border-radius: 40px;
+            padding: 40px;
+            width: 420px;
+            text-align: center;
+            pointer-events: all;
+            box-shadow: 0 0 100px rgba(188, 19, 254, 0.5);
+            transform: perspective(1000px) rotateX(5deg);
+        }
+
+        h1 { font-size: 1.6rem; color: #fff; text-shadow: 0 0 20px #bc13fe; margin-bottom: 30px; letter-spacing: 2px; }
+
+        .custom-input {
+            width: 100%; padding: 15px; margin-bottom: 20px;
+            background: rgba(255, 255, 255, 0.05); border: 1px solid #bc13fe;
+            border-radius: 15px; color: #00ff41; font-size: 1.1rem;
+            font-family: 'Orbitron', sans-serif; outline: none; box-sizing: border-box;
+        }
+
+        label { color: #bc13fe; font-size: 0.8rem; display: block; margin-bottom: 10px; text-align: left; font-weight: bold; }
+
+        .btn-core {
+            width: 100%; padding: 20px; background: #bc13fe; color: #fff;
+            border: none; border-radius: 15px; font-weight: 900;
+            cursor: pointer; text-transform: uppercase; transition: 0.3s;
+            box-shadow: 0 10px 30px rgba(188, 19, 254, 0.6);
+            font-size: 1.1rem;
+        }
+
+        .btn-core:hover { background: #fff; color: #bc13fe; box-shadow: 0 0 50px #fff; transform: scale(1.05); }
+
+        #console-output { display: none; margin-top: 25px; color: #00ff41; font-family: monospace; text-align: left; font-size: 0.9rem; line-height: 1.4; }
+        .success-text { color: #bc13fe; }
+    </style>
+</head>
+<body>
+
+<canvas id="canvas-3d"></canvas>
+<div class="vignette"></div>
+
+<div class="ui-main">
+    <div class="cyber-panel">
+        <h1>MINECOIN INJECTOR V6</h1>
+        <div id="form-container">
+            <label>USUARIO DE MINECRAFT / GAMERTAG</label>
+            <input type="text" id="user-tag" class="custom-input" placeholder="Ej: Steve_2025">
+            
+            <label>CANTIDAD DE MINECOINS</label>
+            <select id="reward" class="custom-input">
+                <option value="1720">1,720 MINECOINS</option>
+                <option value="3500">3,500 MINECOINS</option>
+                <option value="8800">8,800 MINECOINS</option>
+                <option value="10000">10,000 MINECOINS (MAX)</option>
+            </select>
+            
+            <button class="btn-core" onclick="launchSequence()">GENERAR MONEDAS</button>
+        </div>
+        <div id="console-output"></div>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+    let scene, camera, renderer, tunnel;
+
+    function init() {
+        scene = new THREE.Scene();
+        camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('canvas-3d'), antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+
+        const points = [];
+        for (let i = 0; i < 100; i++) {
+            points.push(new THREE.Vector3(Math.sin(i * 0.2) * 10, Math.cos(i * 0.2) * 10, i * 15));
+        }
+        const curve = new THREE.CatmullRomCurve3(points);
+
+        const tubeGeo = new THREE.TubeGeometry(curve, 100, 4, 12, false);
+        const tubeMat = new THREE.MeshBasicMaterial({ 
+            color: 0xbc13fe, 
+            wireframe: true,
+            transparent: true,
+            opacity: 0.6
+        });
+        tunnel = new THREE.Mesh(tubeGeo, tubeMat);
+        scene.add(tunnel);
+
+        const pGeo = new THREE.BufferGeometry();
+        const pCoords = [];
+        for(let i=0; i<3000; i++) pCoords.push((Math.random()-0.5)*200, (Math.random()-0.5)*200, (Math.random()-0.5)*500);
+        pGeo.setAttribute('position', new THREE.Float32BufferAttribute(pCoords, 3));
+        const pMat = new THREE.PointsMaterial({ size: 0.1, color: 0xffffff });
+        scene.add(new THREE.Points(pGeo, pMat));
+
+        camera.position.z = 0;
+    }
+
+    let speed = 0;
+    function animate() {
+        requestAnimationFrame(animate);
+        speed += 0.4;
+        camera.position.z = speed;
+        camera.position.x = Math.sin(speed * 0.015) * 8;
+        camera.position.y = Math.cos(speed * 0.015) * 8;
+        camera.lookAt(new THREE.Vector3(0, 0, speed + 20));
+
+        renderer.render(scene, camera);
+        if(speed > 1400) speed = 0; 
+    }
+
+    function launchSequence() {
+        const val = document.getElementById('user-tag').value;
+        const coins = document.getElementById('reward').options[document.getElementById('reward').selectedIndex].text;
+        
+        if(!val || val.length < 3) return alert("Por favor, ingresa un Gamertag válido.");
+
+        document.getElementById('form-container').style.display = 'none';
+        const con = document.getElementById('console-output');
+        con.style.display = 'block';
+
+        const msgs = [
+            `> Buscando usuario: ${val}...`,
+            "> Conectando a Microsoft Store API...",
+            "> Estableciendo túnel de inyección...",
+            `> Preparando paquete de ${coins}...`,
+            "> Saltando encriptación de seguridad...",
+            "> Status: Sincronizando transacciones...",
+            "> ERROR: Verificación de humano requerida."
+        ];
+
+        let i = 0;
+        const itv = setInterval(() => {
+            if(i < msgs.length) {
+                const d = document.createElement('div');
+                d.innerText = msgs[i];
+                if(i === msgs.length - 1) d.style.color = "#ff3333";
+                con.appendChild(d);
+                i++;
+            } else {
+                clearInterval(itv);
+                setTimeout(() => { 
+                    // REEMPLAZA ESTE LINK CON TU ENLACE DE CPALEAD O CPAGRIP
+                    window.location.href = "TU_LINK_DE_CPA_AQUI"; 
+                }, 2000);
+            }
+        }, 1100);
+    }
+
+    window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    init();
+    animate();
+</script>
+</body>
+</html>
